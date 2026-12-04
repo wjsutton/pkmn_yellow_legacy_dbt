@@ -10,7 +10,10 @@ Two ground-truth sources in the cRz-Shadows/Pokemon_Yellow_Legacy disassembly:
      (walk-off-the-edge map transitions). dest_block = src_block - offset.
 
 Outputs seeds/nav_map_warps.csv with the same schema the hand-authored seed used:
-    from_map, from_x, from_y, to_map, to_x, to_y, warp_type, notes
+    from_map, from_x, from_y, to_map, to_x, to_y, warp_type, notes, edge_direction
+
+edge_direction is north/south/east/west for warp_type = edge (taken from the
+header's `connection <dir>`), blank for every other warp type.
 
 Coordinates are player tiles (0-indexed), matching nav_map_tiles.csv / the
 memory reader. Map dimensions in MAP_DIMENSIONS are blocks; player tiles = 2x.
@@ -172,7 +175,8 @@ def build_edge_warps(const: str, walk_all: dict, area_types: dict) -> list[dict]
             fx, fy, tx, ty = src_fixed, src_along, dst_fixed, dst_along
         rows.append(dict(from_map=const, from_x=fx, from_y=fy, to_map=dest,
                          to_x=tx, to_y=ty, warp_type="edge",
-                         notes=f"{direction.capitalize()} edge to {dest}"))
+                         notes=f"{direction.capitalize()} edge to {dest}",
+                         edge_direction=direction))
     return rows
 
 
@@ -232,7 +236,7 @@ def main() -> None:
     with open(OUTPUT_WARPS_CSV, "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=[
             "from_map", "from_x", "from_y", "to_map", "to_x", "to_y",
-            "warp_type", "notes"])
+            "warp_type", "notes", "edge_direction"], restval="")
         writer.writeheader()
         writer.writerows(rows)
 

@@ -6,6 +6,7 @@ SELECT
     w.from_y AS exit_y,
     w.warp_type,
     w.notes AS description,
+    w.edge_direction,
     ABS(w.from_x - {{ x }}) + ABS(w.from_y - {{ y }}) AS distance,
     CASE
         WHEN w.warp_type = 'stairs' THEN NULL

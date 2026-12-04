@@ -7,5 +7,6 @@ SELECT
     CAST(to_x AS INTEGER) AS to_x,
     CAST(to_y AS INTEGER) AS to_y,
     warp_type,
-    notes
-FROM {{ source('yellow_legacy', 'nav_map_warps') }}
+    notes,
+    CAST(NULLIF(edge_direction, '') AS VARCHAR) AS edge_direction
+FROM {{ ref('nav_map_warps') }}
