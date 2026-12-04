@@ -99,7 +99,7 @@ stone_locations_ranked AS (
         map as earliest_route,
         game_order as route_order,
         ROW_NUMBER() OVER (PARTITION BY stone_type ORDER BY game_order) as rn
-    FROM {{ ref('stg_item_stone_locations') }}
+    FROM {{ ref('int_item_stone_locations') }}
 ),
 
 stone_evolution_routes AS (

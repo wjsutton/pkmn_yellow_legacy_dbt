@@ -26,6 +26,7 @@ SELECT
     w.to_y,
     w.warp_type,
     w.notes,
+    w.edge_direction,
     sm.width AS from_map_width,
     sm.height AS from_map_height,
     sm.area_type AS from_area_type,

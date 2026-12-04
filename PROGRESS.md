@@ -104,6 +104,29 @@ agent change — not safe to bundle unattended).
   manual seed authoring; primary consumer is the sibling agent).
 - Verified: clean rebuild → seed (PASS=31) → `dbt build`; `check_orphan_relations` OK.
 
+## 2026-12-04 — Hygiene batch, part 2 (issue #19, items 2/4/6)
+
+- **Item 2 — staging back to 1:1.** `stg_item_stone_locations` and `stg_item_locations` no longer
+  join `stg_game_route_order`. The enrichment (`game_order`, `next_gym`) moved to new
+  `int_item_stone_locations` and `int_item_locations`. `int_pokemon_availability` and
+  `recommend_build` now ref `int_item_stone_locations`; nothing in this repo read
+  `stg_item_locations`, but external readers of its `game_order`/`next_gym` must switch to
+  `intermediate.int_item_locations`.
+- **Item 4 — `edge_direction`.** `extract_map_warps.py` now writes `edge_direction`
+  (north/south/east/west from the header `connection`, blank for non-edge warps). Re-running the
+  unmodified script first reproduced the committed seed byte-for-byte (ignoring line endings),
+  so the only seed change is the new column. Exposed on `stg_nav_map_warps`,
+  `int_map_connections` and `get_exit_paths`.
+- **Item 6 — shops.** No hand-authored seed needed: `item_locations.csv` (ROM-extracted,
+  `source_type = 'mart'`) already holds shop stock and prices. New `int_map_shops` gives one row
+  per map with a clerk, `sells_pokeballs` and `poke_ball_price`. `find_nearest_mart` now uses it
+  instead of `LIKE '%_MART%'` (which matched CELADON_MART_1F/3F/ELEVATOR/ROOF and missed
+  INDIGO_PLATEAU_LOBBY).
+- Verified: clean rebuild → seed (PASS=31) → `dbt build` PASS=207 WARN=1 ERROR=0;
+  `check_orphan_relations` OK (94). Staging and intermediate tables are identical to part 1
+  apart from the intended column moves. Mart tables differ run to run even on part 1 alone
+  (non-deterministic tie-breaks), so they can't be diffed exactly.
+
 ### Notes / gotchas
 - The venv lives at `.venv/Scripts/` (CLAUDE.md's `env/Scripts/` reference is stale).
 - Every seed loads into schema `raw`; `create_database.py` only makes an empty DB. There is no

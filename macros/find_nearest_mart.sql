@@ -1,6 +1,8 @@
 {% macro find_nearest_mart(current_map, badge_count=0) %}
 {#
   Find the nearest Poke Mart from any map using BFS across map connections.
+  A mart is any map with a mart clerk in int_map_shops (issue #19), so the
+  Celadon elevator/roof are no longer matched and Indigo Plateau is.
 
   Parameters:
     current_map  - Current map in UPPER_SNAKE_CASE (e.g. 'VIRIDIAN_CITY')
@@ -37,7 +39,7 @@ WITH RECURSIVE mart_search AS (
         ON c.from_map = ms.current_map
         AND NOT list_contains(ms.path, c.to_map)
     WHERE ms.hops < 15
-      AND NOT ms.current_map LIKE '%\_MART%' ESCAPE '\'
+      AND ms.current_map NOT IN (SELECT map_name FROM {{ ref('int_map_shops') }})
 ),
 
 mart_results AS (
@@ -53,7 +55,7 @@ mart_results AS (
     FROM mart_search ms
     INNER JOIN {{ ref('stg_nav_map_metadata') }} m
         ON m.map_name = ms.current_map
-    WHERE ms.current_map LIKE '%\_MART%' ESCAPE '\'
+    WHERE ms.current_map IN (SELECT map_name FROM {{ ref('int_map_shops') }})
 )
 
 SELECT *

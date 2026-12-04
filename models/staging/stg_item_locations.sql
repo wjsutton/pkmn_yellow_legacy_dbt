@@ -1,16 +1,12 @@
 SELECT
-    {{ dbt_utils.generate_surrogate_key(['l.map', 'l.item_const', 'l.source_type', 'l.x', 'l.y', 'l.quantity', 'l.notes']) }} as id,
-    l.map,
-    l.item_const,
-    l.source_type,
-    l.x,
-    l.y,
-    l.quantity,
-    l.price,
-    l.currency,
-    l.notes,
-    r.game_order,
-    r.next_gym
-FROM {{ ref('item_locations') }} l
-LEFT JOIN {{ ref('stg_game_route_order') }} r
-    ON l.map = r.map
+    {{ dbt_utils.generate_surrogate_key(['map', 'item_const', 'source_type', 'x', 'y', 'quantity', 'notes']) }} as id,
+    map,
+    item_const,
+    source_type,
+    x,
+    y,
+    quantity,
+    price,
+    currency,
+    notes
+FROM {{ ref('item_locations') }}

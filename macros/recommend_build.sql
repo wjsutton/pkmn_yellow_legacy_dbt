@@ -44,7 +44,7 @@ stone_first AS (
         stone_type,
         MIN(game_order)            AS stone_order,
         arg_min(map, game_order)   AS stone_map
-    FROM {{ ref('stg_item_stone_locations') }}
+    FROM {{ ref('int_item_stone_locations') }}
     WHERE game_order IS NOT NULL
     GROUP BY 1
 ),
